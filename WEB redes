@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialFlow | Dashboard Creativo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .status-dot { height: 8px; width: 8px; border-radius: 50%; display: inline-block; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div class="min-h-screen flex flex-col md:flex-row">
+        
+        <aside class="w-full md:w-64 bg-white border-r border-slate-200 p-6 flex flex-col">
+            <div class="flex items-center gap-2 mb-10">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-900">SocialFlow</h1>
+            </div>
+
+            <nav class="space-y-2 flex-grow">
+                <button onclick="renderTasks()" class="flex items-center gap-3 w-full p-2 text-indigo-600 bg-indigo-50 rounded-lg font-medium">
+                    <i data-lucide="layout-grid" class="w-5 h-5"></i> Panel General
+                </button>
+            </nav>
+
+            <div class="mt-auto pt-6 border-t border-slate-100">
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Equipo</p>
+                <div class="flex flex-col gap-3">
+                    <div class="flex items-center gap-2 text-sm text-slate-600"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> XININ</div>
+                    <div class="flex items-center gap-2 text-sm text-slate-600"><span class="w-2 h-2 rounded-full bg-blue-400"></span> SANDRA</div>
+                    <div class="flex items-center gap-2 text-sm text-slate-600"><span class="w-2 h-2 rounded-full bg-purple-400"></span> PAULA</div>
+                    <div class="flex items-center gap-2 text-sm text-slate-600"><span class="w-2 h-2 rounded-full bg-pink-400"></span> SILVIA</div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-4 md:p-10 overflow-y-auto">
+            <header class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-slate-900">Calendario de Contenido</h2>
+                    <p class="text-slate-500">Gestiona y planifica tus publicaciones de Instagram y TikTok.</p>
+                </div>
+                <button onclick="openModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-medium transition-all shadow-lg shadow-indigo-200 flex items-center gap-2">
+                    <i data-lucide="plus" class="w-5 h-5"></i> Nueva Publicación
+                </button>
+            </header>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-slate-500 text-sm">Planeados</p>
+                    <p id="stat-planned" class="text-2xl font-bold text-slate-800">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-slate-500 text-sm">Editados</p>
+                    <p id="stat-edited" class="text-2xl font-bold text-slate-800">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-slate-500 text-sm">Preparados</p>
+                    <p id="stat-ready" class="text-2xl font-bold text-slate-800">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-indigo-600 text-sm">Subidos</p>
+                    <p id="stat-uploaded" class="text-2xl font-bold text-indigo-600">0</p>
+                </div>
+            </div>
+
+            <div id="tasks-container" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                </div>
+        </main>
+    </div>
+
+    <div id="modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-xl font-bold">Planificar Publicación</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x"></i></button>
+            </div>
+            <form id="task-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Título del Contenido</label>
+                    <input type="text" id="task-title" required class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ej: Vlog de oficina">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Red Social</label>
+                        <select id="task-platform" class="w-full px-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="Instagram">Instagram</option>
+                            <option value="TikTok">TikTok</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Formato</label>
+                        <select id="task-type" class="w-full px-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="Reel">Reel</option>
+                            <option value="Post">Publicación</option>
+                            <option value="Story">Story</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Asignar a</label>
+                        <select id="task-user" class="w-full px-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="XININ">XININ</option>
+                            <option value="SANDRA">SANDRA</option>
+                            <option value="PAULA">PAULA</option>
+                            <option value="SILVIA">SILVIA</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Fecha Programada</label>
+                        <input type="date" id="task-date" required class="w-full px-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Carpeta de Recursos (Link o Ruta)</label>
+                    <input type="text" id="task-folder" class="w-full px-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enlace a Drive o carpeta local">
+                </div>
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold hover:bg-slate-800 transition-colors">Guardar Planificación</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('socialFlow_tasks')) || [];
+
+        const taskForm = document.getElementById('task-form');
+        const tasksContainer = document.getElementById('tasks-container');
+        const modal = document.getElementById('modal');
+
+        // Inicializar iconos
+        lucide.createIcons();
+
+        function openModal() { modal.classList.remove('hidden'); }
+        function closeModal() { modal.classList.add('hidden'); taskForm.reset(); }
+
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newTask = {
+                id: Date.now(),
+                title: document.getElementById('task-title').value,
+                platform: document.getElementById('task-platform').value,
+                type: document.getElementById('task-type').value,
+                user: document.getElementById('task-user').value,
+                date: document.getElementById('task-date').value,
+                folder: document.getElementById('task-folder').value,
+                status: 'Planeado', // Planeado, Grabado, Editado, Preparado
+                uploaded: false
+            };
+
+            tasks.push(newTask);
+            saveAndRender();
+            closeModal();
+        });
+
+        function updateStatus(id, newStatus) {
+            tasks = tasks.map(t => t.id === id ? { ...t, status: newStatus } : t);
+            saveAndRender();
+        }
+
+        function toggleUploaded(id) {
+            tasks = tasks.map(t => t.id === id ? { ...t, uploaded: !t.uploaded } : t);
+            saveAndRender();
+        }
+
+        function deleteTask(id) {
+            if(confirm('¿Estás seguro de eliminar esta publicación?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveAndRender();
+            }
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('socialFlow_tasks', JSON.stringify(tasks));
+            renderTasks();
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('stat-planned').innerText = tasks.filter(t => t.status === 'Planeado').length;
+            document.getElementById('stat-edited').innerText = tasks.filter(t => t.status === 'Editado').length;
+            document.getElementById('stat-ready').innerText = tasks.filter(t => t.status === 'Preparado').length;
+            document.getElementById('stat-uploaded').innerText = tasks.filter(t => t.uploaded).length;
+        }
+
+        function renderTasks() {
+            tasksContainer.innerHTML = '';
+            
+            // Ordenar por fecha
+            tasks.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            tasks.forEach(task => {
+                const card = document.createElement('div');
+                card.className = `glass-card p-5 rounded-3xl transition-all hover:shadow-xl border-t-4 ${task.uploaded ? 'border-emerald-500 opacity-75' : 'border-indigo-500'}`;
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-bold uppercase tracking-wider">${task.platform} - ${task.type}</span>
+                        <div class="flex gap-2">
+                             <button onclick="deleteTask(${task.id})" class="text-slate-300 hover:text-red-500 transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                    
+                    <h4 class="text-lg font-bold text-slate-900 mb-1">${task.title}</h4>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mb-4">
+                        <i data-lucide="calendar" class="w-4 h-4"></i> ${new Date(task.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}
+                        <span class="mx-1">•</span>
+                        <i data-lucide="user" class="w-4 h-4"></i> ${task.user}
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="block text-xs font-bold text-slate-400 uppercase">Estado del flujo</label>
+                        <div class="flex flex-wrap gap-2">
+                            ${['Planeado', 'Grabado', 'Editado', 'Preparado'].map(st => `
+                                <button onclick="updateStatus(${task.id}, '${st}')" class="px-3 py-1 rounded-lg text-xs font-medium transition-all ${task.status === st ? 'bg-indigo-600 text-white shadow-md shadow-indigo-100' : 'bg-white text-slate-400 border border-slate-200 hover:border-indigo-300'}">
+                                    ${st}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div class="mt-4 p-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                             <p class="text-xs font-bold text-slate-400 uppercase mb-2">Recursos/Carpeta</p>
+                             <div class="flex items-center gap-2">
+                                <i data-lucide="folder" class="w-4 h-4 text-amber-500"></i>
+                                <span class="text-sm text-slate-600 truncate">${task.folder || 'Sin adjuntos'}</span>
+                             </div>
+                        </div>
+
+                        <div class="flex items-center justify-between mt-6 pt-4 border-t border-slate-100">
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <input type="checkbox" ${task.uploaded ? 'checked' : ''} onchange="toggleUploaded(${task.id})" class="w-5 h-5 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                                <span class="text-sm font-semibold ${task.uploaded ? 'text-emerald-600' : 'text-slate-500'}">¿Publicado?</span>
+                            </label>
+                            <span class="text-[10px] font-bold px-2 py-0.5 bg-slate-100 rounded text-slate-400 uppercase">${task.id}</span>
+                        </div>
+                    </div>
+                `;
+                tasksContainer.appendChild(card);
+            });
+            lucide.createIcons();
+            updateStats();
+        }
+
+        // Carga inicial
+        window.onload = renderTasks;
+    </script>
+</body>
+</html>
